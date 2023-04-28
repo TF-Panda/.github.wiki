@@ -1,3 +1,5 @@
+Follow this guide to set up the development environment and a developer build of TF2 Panda.
+
 ### Prerequisites
 - Windows 64-bit
 - Python 3.8 or newer
