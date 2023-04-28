@@ -1,32 +1,32 @@
-### 1. Create player directory
+### Create player directory
 This will house the development environment and all of the engine and game repositories.
 ```
 mkdir %USERPROFILE%\player
 ```
 
-### 2. Clone wintools
+### Clone wintools
 This contains development environment boilerplate stuff and third-party package build scripts.
 ```
 cd %USERPROFILE%\player
 git clone https://github.com/toontownretro/wintools
 ```
 
-### 3. Run player setup
+### Run player setup
 This will copy some files to bootstrap your development environment.
 ```
 cd wintools\panda
 setup
 ```
 
-### 4. Edit env.bat
+### Edit env.bat
 Edit `player/env.bat` to contain the correct locations of your Python and Visual Studio installations.  Edit `PYTHON_LOCATION` and the call to the `vcvars.bat` script if they are not already correct.  Ignore the Maya location.
 
-### 5. Launch the player terminal
+### Launch the player terminal
 Run the `Terminal.lnk` shortcut in your player folder.  This is a special terminal that pulls in `env.bat` when it launches.  You must use this terminal (or at least pull in env.bat) when working within the player environment.
 
 ![image](https://user-images.githubusercontent.com/32017152/235051913-04ada3bf-bf52-4d9c-8757-10fbfa0a6027.png)
 
-### 6. Build wintools third-party packages
+### Build wintools third-party packages
 Note the `%WINTOOLS%` variable.  Don't panic.  This does exist, and it's set up automatically through the "attach" system, which is described in more detail later.
 ```
 cd %WINTOOLS%
@@ -38,7 +38,7 @@ cd ..
 python copy_dlls.py
 ```
 
-### 7. Additional third-party packages
+### Additional third-party packages
 Three third-party packages are required by TF2 that are not included in wintools.  These are FMOD, Steam Audio, and NVIDIA PhysX.
 
 #### FMOD
@@ -102,7 +102,7 @@ Finally, add these lines to `player/Config.pp` so the build system finds PhysX.
 #define PHYSX_LPATH $[PLAYER]\PhysX\physx\bin\win.x86_64.vc142.md\checked
 ```
 
-### 8. Clone and build ppremake
+### Clone and build ppremake
 This is the build system used by the engine and game projects.
 ```
 cd %PLAYER%
@@ -121,7 +121,7 @@ Notice how it wasn't able to find it.  Now, try this.
 cta ppremake
 ppremake
 ```
-### 9. About cta
+### About cta
 The "ctattach" (cta) feature of our development environment allows for projects to be kept isolated and brought into the environment when needed, rather than cluttering up a public install directory or PATH.
 
 This is also useful in other ways, such as two side-by-side game projects with conflicting configuration variables.  Keep them isolated and only attach to the one you're working on.
@@ -132,7 +132,7 @@ You can view your current attachments with the `ctshowprojs` command.
 
 ![image](https://user-images.githubusercontent.com/32017152/235060874-84025371-2369-4677-ba32-aa8a0ffd73e3.png)
 
-### 10. Clone and build dtool
+### Clone and build dtool
 This is the first actual component of the engine.  We will use the ppremake system to build it.
 Before we can build it, add these lines to `player\Config.pp`.  They respecify some build options we're using that aren't yet default.
 ```
@@ -172,7 +172,7 @@ interrogate
 ```
 ![image](https://user-images.githubusercontent.com/32017152/235064694-90d4115e-a7bc-45da-b0ca-506594c33e72.png)
 
-### 10. Clone and build panda
+### Clone and build panda
 Next, let's do panda.  This is the main engine component and takes the longest to build.
 
 The process is exactly the same as dtool, except we don't have to worry about changing our `Config.pp` or validating the third-party packages, as that only needed to be done once.
@@ -186,7 +186,7 @@ ppremake
 jom -j 5 install
 ```
 
-### 11. Clone and build pandatool
+### Clone and build pandatool
 Once again, same process.
 ```
 cd %PLAYER%
@@ -197,7 +197,7 @@ ppremake
 jom -j 5 install
 ```
 
-### 12. Clone and build direct
+### Clone and build direct
 Once again, same process.
 ```
 cd %PLAYER%
@@ -208,7 +208,7 @@ ppremake
 jom -j 5 install
 ```
 
-### 13. Clone and build dmodels
+### Clone and build dmodels
 This one's a little different.  This project is a "model" tree, whereas the previous projects were all code trees.  dmodels contains core assets and shader code, which must be built and installed.
 
 First, add the following line to `player/Config.pp`.
@@ -229,7 +229,7 @@ jom -j 1 install
 
 If you can run `pview` without any errors, then dmodels (and panda) built correctly.
 
-### 14. Clone and build tf
+### Clone and build tf
 We've *finally* gotten to TF2!  Give yourself a pat on the back.  I know this is a pretty involved process.
 
 Before we do anything, we can't attach to tf because there isn't an entry for it by default in the `player/vspec` folder, which registers all of the projects that we can attach to.  Create a `tf.vspec` file in `player/vspec` and put the following text.
@@ -248,7 +248,7 @@ ppremake
 jom -j 5 install
 ```
 
-### 15. Clone and build tfmodels
+### Clone and build tfmodels
 Here's the last one!  This is the TF2 model tree and will take some time to build.  It has to export all of the models, compile all of the textures, etc.
 
 As with tf, we need to create a `tfmodels.vspec` in the `player/vspec` folder.  Add the following text.
