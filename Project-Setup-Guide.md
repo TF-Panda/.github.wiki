@@ -1,3 +1,19 @@
+### Prerequisites
+- Windows 64-bit
+- Python 3.8 or newer
+  - This is the Python interpreter that will be used and compiled against
+- Visual Studio 2019 with C++ support
+- CMake
+- Git
+- Strawberry Perl
+- A good text editor, like VS Code, Atom, or Notepad++
+- Blender 2.9x (3 isn't supported yet)
+- [jom build system](https://wiki.qt.io/Jom)
+  - Put jom.exe on your PATH
+- [Ogg vorbis encoder](https://www.rarewares.org/files/ogg/oggenc2.88-1.3.7-x64.zip)
+  - Put oggenc2.exe on your PATH, rename it to oggenc.exe
+- Optional: LLVM Clang
+
 ### Create player directory
 This will house the development environment and all of the engine and game repositories.
 ```
