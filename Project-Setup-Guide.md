@@ -258,7 +258,7 @@ prebuilt:root:path=$PLAYER/prebuilt/tfmodels
 default:root:path=$PLAYER/tfmodels
 ```
 
-Futhermore, in order for the models to be exported from Blender, it needs to know where Blender is installed on your computer.  Add the following line to `player/Config.pp`, and correct it to the correct location of your Blender install.
+Futhermore, in order for the models to be exported from Blender, it needs to know where Blender is installed on your computer.  Add the following line to `player/Config.pp`, and correct it to the location of your Blender install.
 ```
 #define BLEND2EGG_OPTS --blender-dir "C:\Program Files\Blender Foundation\Blender 2.92"
 ```
@@ -273,4 +273,4 @@ ppremake
 jom -j 5 install
 ```
 
-Now, let's do a victory lap by viewing the Engineer model.  Run `pview models/char/engineer`.  Press `c` to center the view on the model, and press `a` to move to the next animation.
+Let's do a victory lap by viewing the Engineer model!  Run `pview models/char/engineer`.  Press `c` to center the view on the model, and press `a` to move to the next animation.
