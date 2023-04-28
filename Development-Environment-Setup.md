@@ -1,0 +1,1 @@
+This section contains a step-by-step process for setting up the development environment and engine for Team Fortress 2 : Panda3D, so you can run the game and contribute to the development.
