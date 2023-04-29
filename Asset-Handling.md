@@ -185,3 +185,9 @@ Animated characters, including weapon models and dynamic props, are more involve
 
 ### Maps
 This one is pretty well automated aside from some edge cases, such as not-yet-ported dynamic props or not-yet-implemented entity types.  Get the `.vmf` for the level and place it in `tfmodels/src/levels`.  Then run `python tfmodels/src/port_vmf.py -i tfmodels/src/levels/map.vmf -b -p -o`.  This script will port all brush materials, overlay materials, and static prop models *and* materials.  That does most of the job.  Then you should be able to run the mapbuilder on it (see the Wiki page on compiling maps).
+
+### Particle Systems
+The particle system is still a work-in-progress and there is no textual representation for particle systems.  What I've done so far is decompile the particle systems using `dmxconvert`, then read the `.dmx` file to create a particle definition in `tf/src/tfbase/TFEFffects.py`.  The materials and textures have to be converted by hand.
+
+### UI
+Haven't gotten to this point yet in development.  All the UI is very basic.
