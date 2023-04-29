@@ -235,11 +235,13 @@ First, add the following line to `player/Config.pp`.
 ```
 This specifies the number of threads to use when compiling shaders.  Set it to a reasonable value for your CPU.
 
-Note, you **must** use `-j 1` for model trees!
+Note, you **must** use `-j 1` for model trees!  Additionally, model tree makes use of programs in pandatool, so we need to make sure we're attached to it (via `cta pandatool`)
 ```
 cd %PLAYER%
 git clone https://github.com/toontownretro/dmodels
+cta direct
 cta dmodels
+cta pandatool
 cd %DMODELS%
 ppremake
 jom -j 1 install
@@ -281,11 +283,13 @@ Futhermore, in order for the models to be exported from Blender, it needs to kno
 #define BLEND2EGG_OPTS --blender-dir "C:\Program Files\Blender Foundation\Blender 2.92"
 ```
 
-Now, let's clone and build it.  We are allowed to use threads with tfmodels.
+Now, let's clone and build it.  We are allowed to use threads with tfmodels.  And as with dmodels, we need to make sure we're attached to pandatool.
 ```
 cd %PLAYER%
 git clone https://github.com/TF-Panda/tfmodels
+cta tf
 cta tfmodels
+cta pandatool
 cd %TFMODELS%
 ppremake
 jom -j 5 install
