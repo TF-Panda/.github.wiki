@@ -1,6 +1,6 @@
-Over the course of development on TF2 Panda, standard techniques have been developed for porting various kinds of assets from Source TF2 into the tfmodels tree.  Below lists the process for porting various kinds of assets.
+## Asset Types
 
-All TF2 Panda asset types have a source representation and a compiled binary representation.  During the tfmodels build process, the source form assets are compiled into their binary counterparts for fast loading in the game.  Below is a description of the how various asset types are represented.
+All TF2 Panda asset types have a source representation and a compiled binary representation.  During the tfmodels build process, the source form assets are compiled into their binary counterparts for fast loading in the game.  Below is a description of the how various asset types are represented and built.
 
 ### Textures
 Textures are represented in source form by one or more image files and a corresponding texture description file, `.ptex`.  For example, `hands.rgb` contains the actual image data, and `hands.ptex` will reference `hands.rgb` and define properties for the texture, such as the filtering mode, color space, etc.  When tfmodels is built, `hands.rgb` and `hands.ptex` will be compiled into a single binary `.txo` (Texture Object) file, containing both the image data and texture properties.
@@ -157,29 +157,31 @@ flowerpot.pmdl:
 }
 ```
 
-### Asset type conversions
-#### VMT -> PMAT
-Source Engine `.vmt` files are converted into `.pmat` (Panda Material) files.  `.pmat` is the source form of a material.  When tfmodels is built, they are compiled into binary `.mto` (Material Object) files.
+## Asset Porting
+In order to bring a texture, material, or model from Source TF2 into TF2 Panda, the asset must be decompiled from the Source Engine and converted into a proper representation for TF2 Panda.
 
-Below is a VMT material, along with the same material converted into PMAT.
-![image](https://user-images.githubusercontent.com/32017152/235282669-b079f138-9cff-483b-b7b6-30e469c8da6f.png)
+### Textures
+Porting a texture is very simple.  You usually don't need to port a standalone texture, as the material porting script will automatically convert referenced textures.  You will usually have to port a texture by hand if the material porting script doesn't support the VMT material type, or the texture isn't actually used by a VMT.
 
-- .vtf -> .tga/.ptex
-- .mdl -> .blend/.egg/.pmdl
+Use VTFEdit, vtf2tga, etc, to export the `.vtf` into raw image files.  Place the raw image files in tfmodels using the same directory structure as the original game, but starting with the `maps` folder instead of `materials`.  For example, `materials/models/player/engineer_red.vtf` should be exported to `tfmodels/src/maps/models/player/engineer_red.tga`.
 
+Then, create a `.ptex` file for the texture in the same directory that references the `.tga`.  The `.ptex` file should define the format of the texture and filtering properties.  Use `srgb` for 3-channel color images, `srgb_alpha` for 4-channel color images.  Use `rgb`/`rgba` for normal maps, phong masks, etc.  VTFEdit will show the properties used for the original texture, which can be used to inform the properties specified in the `.ptex`.
+
+Look at other `.ptex` in tfmodels files for reference.
 
 ### Materials
-Commonly used materials can be automatically converted from the Source Engine .vmt format to TF2 Panda's .pmat format and registered in tfmodels through use of the `tfmodels/src/port_vmt.py` script.
+The most commonly used VMT materials (VertexLitGeneric, LightmappedGeneric, etc) can be automatically converted into `.pmat` form with the `tfmodels/src/port_vmt.py` script.  It will automatically convert the material parameters and textures, save the converted files in tfmodels, and register them in the build scripts.
 
-Material types that can be converted by the script are:
-- VertexLitGeneric
-- UnlitGeneric
-- WorldVertexTransition
-- UnlitTwoTexture
-- LightmappedTwoTexture
+Less common material types, such as skyboxes, have to be manually converted and added to tfmodels, including the textures.  You can look at other ported skyboxes and materials for reference.
 
-The `port_vmt.py` script will take an input .vmt, 
-Other kinds of materials, such as skyboxes, must be converted by hand.  Luckily, .pmat files are very similar to .vmt, and the corresponding material types in TF2 Panda use identical parameter names.
+The VMT material might not have a corresponding `.pmat` material type.  In this case, we need to implement a new material type for it and write a corresponding shader, which is probably not a job for you.
 
-### Static props
-The process for porting static props is automated through the use of Python scripts in tfmodels.
+### Models
+Porting a model can either be extremely simple and automatic or cumbersome and tedious.
+
+Static prop models bare on the side of simple and automatic, as the `tfmodels/src/port_mdl.py` script handles porting static props, including referenced materials and textures.  Give it the path to the `.mdl` file and it will do the job.
+
+Animated characters, including weapon models and dynamic props, are more involved.  There is no automatic process for converting animations, but there are some scripts to help you along the way.  Luckily there are way more static props than animated characters, so you don't have to deal with this too often.  I may write instructions for this at a later time.  The general process is to use something like Crowbar to decompile the `.mdl`, import the `.qc` into Blender and save it as `modelname-zero.blend`, then run `blender -b -P tfmodels\import_smd_anims.py`, passing in the directory containing the `.smd` files for each animation of the model.  It will create a `.blend` file for each animation that links to the base model `.blend`.  Port the materials used by the model by invoking `tfmodels/src/port_vmt.py` on each material the model uses, or using `port_mdl.py`, passing the `-m` option.  Edit the `Sources.pp` script in the directory of the model, adding a `tf_char_egg` build rule to export the `.blend` files to `.egg` files and optimize them.  Then create a `.pmdl` for the model, using the original `.qc` as reference to set up the LODs, material groups, animation definitions, etc.  Finally, add an `install_mdl` rule to `Sources.pp`, specifying the `.pmdl` file for the model.
+
+### Maps
+This one is pretty well automated aside from some edge cases, such as not-yet-ported dynamic props or not-yet-implemented entity types.  Get the `.vmf` for the level and place it in `tfmodels/src/levels`.  Then run `python tfmodels/src/port_vmf.py -i tfmodels/src/levels/map.vmf -b -p -o`.  This script will port all brush materials, overlay materials, and static prop models *and* materials.  That does most of the job.  Then you should be able to run the mapbuilder on it (see the Wiki page on compiling maps).
