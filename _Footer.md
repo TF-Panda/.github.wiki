@@ -1,1 +1,1 @@
-Team Fortress 2: Panda3D, and its contributors, are not affiliated with Valve Corporation.  Team Fortress 2 is a registered trademark of Valve Corporation.  Team Fortress 2 is Copyright (c) Valve Corporation.
+Team Fortress 2: Panda3D, and contributors to the project, are in no way affiliated with Valve Corporation.  Team Fortress and the Team Fortress logo are registered trademarks of Valve Corporation.  Team Fortress 2 is Copyright (c) Valve Corporation.
