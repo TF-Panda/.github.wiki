@@ -6,7 +6,7 @@ While TF2 Panda uses a modified version of Panda3D, known as the Player, public 
 
 Additionally, some of the repositories have text-file documentation in the `src/doc` directory.
 
-There are no public resources on engine systems only part of the Player, or systems that have been rewritten or modified in the Player.  These systems include the animation system, physics system, networking system, build system, etc.
+Public resources do not apply to systems that have been rewritten or modified in the Player, such as the animation system, physics system, networking system, and build system.  Game-specific systems do not have public resources.
 
 There is no better resource than exploring the code to see how things work.
 
