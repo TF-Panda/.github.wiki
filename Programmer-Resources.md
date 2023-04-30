@@ -2,7 +2,7 @@ While TF2 Panda uses a modified version of Panda3D, known as the Player, public 
 
 - [Panda3D manual](https://docs.panda3d.org/1.10/python/index)
 - [Panda3D API reference](https://www.panda3d.org/reference)
-- [Video lectures by former Panda3D developer](https://docs.panda3d.org/1.10/python/more-resources/video-lectures)
+- [Video lectures](https://docs.panda3d.org/1.10/python/more-resources/video-lectures)
 
 Additionally, some of the repositories have text-file documentation in the `src/doc` directory.
 
