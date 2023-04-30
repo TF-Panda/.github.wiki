@@ -235,6 +235,13 @@ First, add the following line to `player/Config.pp`.
 ```
 This specifies the number of threads to use when compiling shaders.  Set it to a reasonable value for your CPU.
 
+Next, add the following lines to `player/Config.prc`.
+```
+model-path .
+model-path $DMODELS/src
+```
+These lines append the search path used to locate files on disk.
+
 Note, you **must** use `-j 1` for model trees!  Additionally, model trees make use of programs in pandatool, so we need to make sure we're attached to it (via `cta pandatool`).
 ```
 cd %PLAYER%
