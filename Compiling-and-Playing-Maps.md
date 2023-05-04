@@ -18,7 +18,7 @@ To compile 2Fort:
 ```
 cd %PLAYER%
 cta tf
-tfmodels\test_mapbuilder.py tfmodels/src/levels/sdk_ctf_2fort.vmf ctf_2fort.bam -l -sa -j 12
+tfmodels\src\devscripts\test_mapbuilder.py tfmodels/src/levels/sdk_ctf_2fort.vmf ctf_2fort.bam -l -sa -j 12
 ```
 This will take `sdk_ctf_2fort.vmf`, compile it, and output it to `ctf_2fort.bam` in the player folder.  `-l` makes it compile lighting, `-sa` makes it compile Steam Audio reverb data.  `-j` specifies the number of CPU threads to use.  One other option is `-r #` which specifies the number of rays to use when calculating lighting.  The default is 128, you can raise this number for higher quality but slower compile times, or lower the number of lower quality but faster compile times. `-no-l` and `-no-sa` will disable lighting and Steam Audio respectively.
 
