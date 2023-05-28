@@ -4,17 +4,15 @@ Follow this guide to set up the development environment and a developer build of
 - Windows 64-bit
 - Python 3.8 or newer
   - This is the Python interpreter that will be used and compiled against
-- Visual Studio 2019 with C++ support
-- CMake
+- Visual Studio with C++ support
 - Git
-- Strawberry Perl
 - A good text editor, like VS Code, Atom, or Notepad++
 - Blender 2.9x (3 isn't supported yet)
-- [jom build system](https://wiki.qt.io/Jom)
-  - Put jom.exe on your PATH
 - [Ogg vorbis encoder](https://www.rarewares.org/files/ogg/oggenc2.88-1.3.7-x64.zip)
   - Put oggenc2.exe on your PATH, rename it to oggenc.exe
-- Optional: LLVM Clang
+- [jom build system](https://wiki.qt.io/Jom)
+  - Put jom.exe on your PATH
+- *Optional:* LLVM Clang
 
 ### Create player directory
 This will house the development environment and all of the engine and game repositories.
@@ -44,81 +42,8 @@ Run the `Terminal.lnk` shortcut in your player folder.  This is a special termin
 
 ![image](https://user-images.githubusercontent.com/32017152/235051913-04ada3bf-bf52-4d9c-8757-10fbfa0a6027.png)
 
-### Build wintools third-party packages
-Note the `%WINTOOLS%` variable.  Don't panic.  This does exist, and it's set up automatically through the "attach" system, which is described in more detail later.
-```
-cd %WINTOOLS%
-mkdir build
-cd build
-cmake .. -G "Visual Studio 16 2019" -A x64
-cmake --build . -j --config RelWithDebInfo
-cd ..
-python copy_dlls.py
-```
-
-### Additional third-party packages
-Three third-party packages are required by TF2 that are not included in wintools.  These are FMOD, Steam Audio, and NVIDIA PhysX.
-
-#### FMOD
-Download and install the FMOD Engine for Windows (not Studio) from [here](https://www.fmod.com/download).  You need an account to access the download.  The library must be made part of wintools.
-```
-copy "C:\Program Files (x86)\FMOD SoundSystem\FMOD Studio API Windows\api\core\lib\x64\fmod.dll" "%WINTOOLS%\built\bin\fmod.dll"
-copy "C:\Program Files (x86)\FMOD SoundSystem\FMOD Studio API Windows\api\core\lib\x64\fmodL.dll" "%WINTOOLS%\built\bin\fmodL.dll
-```
-#### Steam Audio
-This one must be built from source.
-Note the `%PLAYER%` variable. This is automatically set to the location of your player folder when you launch the terminal.
-```
-cd %PLAYER%
-git clone https://github.com/toontownretro/steam-audio
-cd steam-audio\fmod
-python setup.py
-mkdir built
-cd built
-cmake .. -G "Visual Studio 16 2019" -A x64 -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build . -j --config RelWithDebInfo
-cd built\src\RelWithDebInfo
-copy phonon_fmod.dll "%WINTOOLS%\built\bin\phonon_fmod.dll"
-```
-Next, extract `steamaudio_4.1.2.zip` into `steam-audio\fmod`.
-Then copy the DLLs into wintools.
-```
-cd %PLAYER%\steam-audio\fmod
-copy steamaudio\lib\windows-x64\phonon.dll %WINTOOLS%\built\bin\phonon.dll
-copy steamaudio\lib\windows-x64\GPUUtilities.dll %WINTOOLS%\built\bin\GPUUtilities.dll
-copy steamaudio\lib\windows-x64\TrueAudioNext.dll %WINTOOLS%\built\bin\TrueAudioNext.dll
-```
-Finally, add these lines to `player/Config.pp` so the build system finds Steam Audio.
-```
-#define STEAM_AUDIO_IPATH $[PLAYER]\steam-audio\fmod\steamaudio\include
-#define STEAM_AUDIO_LPATH $[PLAYER]\steam-audio\fmod\steamaudio\lib\windows-x64
-```
-#### NVIDIA PhysX
-This one also has to be built from source.
-```
-cd %PLAYER%
-git clone https://github.com/lachbr/PhysX
-cd PhysX\physx
-generate_projects.bat
-```
-For VS 2019, use preset 13.
-```
-cd compiler\vc16win64
-msbuild PhysXSDK.sln -m -p:Configuration=checked;Platform=x64
-```
-Then copy the needed DLLs into wintools.
-```
-cd %PLAYER%\PhysX\physx\bin\win.x86_64.vc142.md\checked
-copy PhysX_64.dll %WINTOOLS%\built\bin\PhysX_64.dll
-copy PhysXCommon_64.dll %WINTOOLS%\built\bin\PhysXCommon_64.dll
-copy PhysXCooking_64.dll %WINTOOLS%\built\bin\PhysXCooking_64.dll
-copy PhysXFoundation_64.dll %WINTOOLS%\built\bin\PhysXFoundation_64.dll
-```
-Finally, add these lines to `player/Config.pp` so the build system finds PhysX.
-```
-#define PHYSX_IPATH $[PLAYER]\PhysX\physx\include $[PLAYER]\PhysX\pxshared\include
-#define PHYSX_LPATH $[PLAYER]\PhysX\physx\bin\win.x86_64.vc142.md\checked
-```
+### Download wintools third-party packages
+Fortunately, prebuilt third-party packages for 64-bit Windows are provided, so you don't have to build them yourself.  Download the latest prebuilt wintools release from [here](https://github.com/toontownretro/wintools/releases), and copy the `built` folder into the root `wintools` directory.
 
 ### Clone and build ppremake
 This is the build system used by the engine and game projects.
@@ -160,12 +85,12 @@ Before we can build it, add these lines to `player\Config.pp`.  They respecify s
 #define HAVE_EIGEN
 #define LINMATH_ALIGN 1
 #define ARCH_FLAGS /arch:AVX2
-#define BUILD_TYPE make
 #define BUILD_COMPONENTS 1
 #define DONT_COMPOSITE 1
 #define DO_CROSSOBJ_OPT
+#define BUILD_TYPE make
 ```
-If you want to use the LLVM Clang compiler instead of Microsoft's compiler, also add `#define USE_COMPILER Clang`.  You have to have it installed on your computer though, of course.
+If you want to use the LLVM Clang compiler instead of Microsoft's compiler, also add `#define USE_COMPILER Clang`.  You have to have it installed on your computer though, of course.  If you want to use Visual Studio projects instead of Makefiles, change `BUILD_TYPE` from `make` to `msbuild`.  You also need to specify the platform toolset version of your VS installation.  For VS 2022, add `#define MSVC_PLATFORM_TOOLSET v143`.  For VS 2019, use `v142`.
 
 Now let's clone and ppremake it.
 ```
@@ -180,10 +105,18 @@ Compare the output to this image.  Make sure Python was found and enabled, and a
 
 ![image](https://user-images.githubusercontent.com/32017152/235062844-17046e01-438f-4e7e-bcc0-b1a012f79fd2.png)
 
-Now, let's build it! `-j 5` means to use 5 threads for compilation.
+Now, let's build it!
+
+Use this command for Makefiles. `-j 5` means to use 5 threads for compilation.
 ```
 jom -j 5 install
 ```
+Use this command for Visual Studio projects.
+```
+msbuild dtool.sln -m
+```
+You can also open the solution with `devenv dtool.sln` and build it in the Visual Studio IDE, if you prefer.
+
 Hopefully it built without any errors.  Check that the `interrogate` program in dtool works correctly to verify.  This program is installed into `dtool\built\bin`, and because we're attached to dtool (via `cta dtool`), that directory is magically on our path.
 ```
 interrogate
@@ -201,7 +134,13 @@ git clone https://github.com/toontownretro/panda
 cta panda
 cd %PANDA%
 ppremake
+```
+```
 jom -j 5 install
+```
+*OR*
+```
+msbuild panda.sln -m
 ```
 
 ### Clone and build pandatool
@@ -212,7 +151,13 @@ git clone https://github.com/toontownretro/pandatool
 cta pandatool
 cd %PANDATOOL%
 ppremake
+```
+```
 jom -j 5 install
+```
+*OR*
+```
+msbuild pandatool.sln -m
 ```
 
 ### Clone and build direct
@@ -223,7 +168,13 @@ git clone https://github.com/toontownretro/direct
 cta direct
 cd %DIRECT%
 ppremake
+```
+```
 jom -j 5 install
+```
+*OR*
+```
+msbuild direct.sln -m
 ```
 
 ### Clone and build dmodels
@@ -272,7 +223,13 @@ git clone https://github.com/TF-Panda/tf
 cta tf
 cd %TF%
 ppremake
+```
+```
 jom -j 5 install
+```
+*OR*
+```
+msbuild tf.sln -m
 ```
 
 ### Clone and build tfmodels
